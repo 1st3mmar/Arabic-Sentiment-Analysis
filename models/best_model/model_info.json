@@ -1,0 +1,10 @@
+{
+  "status": "NOT SELECTED YET",
+  "selection_rule": "the Transformer with the highest VALIDATION macro F1 (results/comparison_table.csv, column val_f1_macro)",
+  "model_key": null,
+  "hf_id": null,
+  "val_f1_macro": null,
+  "test_f1_macro": null,
+  "weights_link": null,
+  "how_to_fill": "After notebooks 01-05 have been run and Part B of notebook 05 has produced results/comparison_table.csv, write the winning model here."
+}

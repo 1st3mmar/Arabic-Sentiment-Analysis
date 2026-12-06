@@ -1,0 +1,35 @@
+# Libraries and versions that were actually used to test this project (Python 3.12; the data pipeline was also run on pandas 2.3.3).
+# - Notebook 00 was executed completely with these versions.
+# - Notebooks 01-05 were checked cell-by-cell with a tiny dummy model using these versions (the real fine-tuning is run on Google Colab).
+#
+# GOOGLE COLAB: do NOT reinstall torch / numpy / pandas / scikit-learn / matplotlib (Colab already has working versions).
+#   Install only the missing helpers:   pip install lime arabic-reshaper python-bidi
+#   (the notebooks do this automatically; notebook 01 also needs arabert + farasapy + Java, see its header)
+
+numpy==2.5.4
+pandas==3.0.6
+pyarrow==26.0.1          # optional: with pandas 3 it stores text columns; the notebooks give identical results with or without it
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+tqdm==4.70.1
+ipykernel==7.4.0
+ipython==9.19.1
+nbformat==5.11.1
+
+# --- Transformers (notebooks 01-05) ---
+torch==2.15.0
+transformers==5.25.1
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.5.0
+
+# --- Explainability and Arabic charts ---
+lime==0.2.0.1
+arabic-reshaper==3.1.0
+python-bidi==0.6.12
+
+# --- AraBERT v2 only (NOT tested in this repository's build environment: needs Java and downloads Farasa files) ---
+arabert==1.0.1
+farasapy==0.1.1

@@ -1,0 +1,7 @@
+key,model,status,accuracy,precision_macro,recall_macro,f1_macro,f1_ci_low,f1_ci_high,val_f1_macro,n_params,model_size_mb,train_time_s,latency_ms_median,latency_ms_p95,throughput_rps,device
+tfidf_logreg,TF-IDF + LogReg (baseline),ready,0.889709454863473,0.8897048847726311,0.8897109786460752,0.889707251188864,0.8832953407679844,0.8954471760335528,0.8956354654573102,484457.0,9.35,45.39,1.463,2.301,3401.7,"CPU (x86_64, 1 core(s))"
+arabert_v2,AraBERT v2,NOT RUN YET,,,,,,,,,,,,,,
+marbert_v2,MARBERT v2,NOT RUN YET,,,,,,,,,,,,,,
+camelbert_da,CAMeLBERT-DA,NOT RUN YET,,,,,,,,,,,,,,
+xlm_roberta_base,XLM-RoBERTa base,NOT RUN YET,,,,,,,,,,,,,,
+mbert,Multilingual BERT,NOT RUN YET,,,,,,,,,,,,,,

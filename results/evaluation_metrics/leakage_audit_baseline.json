@@ -1,0 +1,56 @@
+{
+  "with_label_phrase": {
+    "val_f1_macro": 0.9541346457094404,
+    "test": {
+      "accuracy": 0.9528714410650082,
+      "precision_macro": 0.9529114357706976,
+      "recall_macro": 0.9529028139087834,
+      "f1_macro": 0.9528714125844013,
+      "per_class": {
+        "negative": {
+          "precision": 0.9587084148727985,
+          "recall": 0.9470326696307751,
+          "f1": 0.9528347758436254,
+          "support": 5173
+        },
+        "positive": {
+          "precision": 0.9471144566685968,
+          "recall": 0.9587729581867918,
+          "f1": 0.9529080493251773,
+          "support": 5118
+        }
+      },
+      "confusion_matrix": [
+        [
+          4899,
+          274
+        ],
+        [
+          211,
+          4907
+        ]
+      ]
+    }
+  },
+  "without_label_phrase": {
+    "val_f1_macro": 0.8956354654573102,
+    "test": {
+      "accuracy": 0.889709454863473,
+      "precision_macro": 0.8897048847726311,
+      "recall_macro": 0.8897109786460752,
+      "f1_macro": 0.889707251188864
+    }
+  },
+  "drop_f1_macro": 0.06316416139553738,
+  "config": {
+    "ngram": [
+      1,
+      3
+    ],
+    "punct": true,
+    "char": true,
+    "norm": true,
+    "min_df": 2,
+    "C": 1.0
+  }
+}

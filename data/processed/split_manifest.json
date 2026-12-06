@@ -1,0 +1,55 @@
+{
+  "created_utc": "2026-12-06T13:44:25+00:00",
+  "dataset": "HARD balanced-reviews.zip (official)",
+  "zip_sha256": "1939c1ca59ff50bd3887223b153c7fb5c9fd232b405320244c55791bc8b5d448",
+  "protocol": "leak_free",
+  "seed": 42,
+  "label_mapping": {
+    "0": "negative",
+    "1": "positive"
+  },
+  "label_phrase_regex": "^\\s*\"?\\s*(?:مخيب\\ للأمل|ضعيف\\ جداً|جيد\\ جداً|استثنائي|ممتاز|ضعيف|رائع|جيد)\\s*(?:\\.|$)\\s*",
+  "dedupe": {
+    "start": 105698,
+    "empty_key": 25,
+    "conflicting_rows_removed": 1516,
+    "duplicate_copies_removed": 1250,
+    "final": 102907
+  },
+  "files": {
+    "train": {
+      "rows": 82325,
+      "negative": 41380,
+      "positive": 40945,
+      "content_sha256": "92b59502cdb10462d8734dd5001466951fa565b00f321147f75e99972fbd4dcd",
+      "ids_sha256": "9830d8a24ba8b5ecbc3563fecd2e42d687de06e9f838c13eb1cc6a3d9bc600b5",
+      "size_mb": 8.03
+    },
+    "validation": {
+      "rows": 10291,
+      "negative": 5173,
+      "positive": 5118,
+      "content_sha256": "3d5c3bd2ef1bed1d5bbf3412e96ea39b8a253946dc6a8db48d61a4aac2ce1b7c",
+      "ids_sha256": "67eb0d5ed40fd00a37f348ff2084983a05431c6972867f855f52340bc90fad7f",
+      "size_mb": 1.03
+    },
+    "test": {
+      "rows": 10291,
+      "negative": 5173,
+      "positive": 5118,
+      "content_sha256": "766f19d71e1fabc0fb34435473e96faa1a4d8ce4f9e1a8b83bf4b3138bcad925",
+      "ids_sha256": "4e794216e72af9dc345f8a33d0295de52f7309d8daa06f3feed3c74e595ae8df",
+      "size_mb": 1.03
+    }
+  },
+  "lr_search_subset": {
+    "rows": 16465,
+    "ids_sha256": "c01e8c0fc802dffbfe09a65e9bf91479224dd774261dc7c8fecf500d694b4f88"
+  },
+  "versions": {
+    "python": "3.13.3",
+    "pandas": "3.0.5",
+    "numpy": "2.4.4",
+    "scikit-learn": "1.9.1"
+  }
+}

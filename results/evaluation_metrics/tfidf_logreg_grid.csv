@@ -1,0 +1,15 @@
+stage,config,ngram,punct,char,norm,min_df,C,val_macro_f1,seconds
+A,w11,"(1, 1)",False,False,False,2,3.0,0.8674,4.1
+A,w12,"(1, 2)",False,False,False,2,3.0,0.876,8.1
+A,w13,"(1, 3)",False,False,False,2,3.0,0.8752,12.4
+A,w12 + punct,"(1, 2)",True,False,False,2,3.0,0.8811,8.9
+A,w13 + punct,"(1, 3)",True,False,False,2,3.0,0.884,13.4
+A,w13 + punct + norm,"(1, 3)",True,False,True,2,3.0,0.8863,12.9
+A,w13 + punct + char,"(1, 3)",True,True,False,2,3.0,0.8939,56.1
+A,w13 + punct + char + norm,"(1, 3)",True,True,True,2,3.0,0.8955,59.4
+B,w13 + punct + char + norm,"(1, 3)",True,True,True,2,3.0,0.8955,59.4
+B,w13 + punct + char + norm,"(1, 3)",True,True,True,5,3.0,0.8932,55.2
+C,w13 + punct + char + norm,"(1, 3)",True,True,True,2,0.3,0.8902,9.1
+C,w13 + punct + char + norm,"(1, 3)",True,True,True,2,1.0,0.8956,12.0
+C,w13 + punct + char + norm,"(1, 3)",True,True,True,2,3.0,0.8955,17.4
+C,w13 + punct + char + norm,"(1, 3)",True,True,True,2,10.0,0.8896,20.8
