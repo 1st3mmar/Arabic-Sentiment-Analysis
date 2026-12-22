@@ -1,0 +1,6 @@
+{
+  "jupyter.notebookFileRoot": "${fileDirname}",
+  "python.terminal.activateEnvironment": true,
+  "notebook.output.textLineLimit": 60,
+  "files.encoding": "utf8"
+}

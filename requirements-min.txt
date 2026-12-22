@@ -1,0 +1,22 @@
+# Same libraries WITHOUT pinned versions: use this if "pip install -r requirements.txt" reports version conflicts with your existing environment.
+# (The tested versions are listed in requirements.txt.)  On Google Colab you do not need either file.
+numpy
+pandas
+scipy
+scikit-learn
+joblib
+matplotlib
+tqdm
+ipykernel
+torch
+transformers
+lime
+arabic-reshaper
+python-bidi
+fastapi
+uvicorn
+pydantic
+httpx
+# AraBERT v2 only (optional; the notebook falls back automatically without it):
+# arabert
+# farasapy

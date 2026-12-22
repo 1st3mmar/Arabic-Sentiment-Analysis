@@ -1,0 +1,28 @@
+# --- data: never commit the raw dataset (download it with notebook 00) ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/_cache/
+
+# --- model weights are far too big for GitHub: keep them on Drive / Hugging Face Hub and link them in models/MODEL_LINKS.md ---
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.joblib
+models/*/
+!models/best_model/
+!models/tfidf_logreg/
+!models/tfidf_logreg/tfidf_logreg.joblib
+
+# --- smoke-test results must never be committed or reported ---
+results/_smoke/
+models/_smoke_*/
+
+# --- python / jupyter / os ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.progress
+.DS_Store
+.idea/
+*_results.zip

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic Sentiment Analysis — demo</title>
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --text:#1c2833; --muted:#6b7a8a; --pos:#1e8449; --neg:#c0392b; --accent:#2471a3; --line:#8884; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --card:#1e252c; --text:#e8edf2; --muted:#93a1af; --accent:#5dade2; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; } p.sub { margin:0 0 14px; color:var(--muted); font-size:.92rem; }
+  .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.12); margin-bottom:14px; }
+  textarea { width:100%; min-height:110px; font-size:1.15rem; padding:10px; border-radius:8px; border:1px solid var(--line); background:transparent; color:inherit; direction:rtl; text-align:right; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+  select, input[type=text], button { font-size:.95rem; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:inherit; }
+  button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border:none; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; } .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  label.live { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .badge { display:inline-block; padding:5px 14px; border-radius:20px; color:#fff; font-weight:700; } .pos { background:var(--pos); } .neg { background:var(--neg); }
+  .bar { height:12px; border-radius:6px; background:#8883; overflow:hidden; margin:6px 0; display:flex; } .bar > div { height:100%; transition:width .2s; }
+  .muted { color:var(--muted); font-size:.85rem; } .err { color:var(--neg); font-weight:600; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#999; margin-inline-end:6px; } .dot.ok { background:var(--pos); } .dot.bad { background:var(--neg); } .dot.wait { background:#e0a800; }
+  code { background:#8883; padding:1px 5px; border-radius:4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:10px; } .grid .card { margin:0; padding:12px; } .grid .na { opacity:.55; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; } th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; } th:first-child, td:first-child { text-align:left; }
+  .scroll { overflow-x:auto; } td.best { font-weight:700; color:var(--pos); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Arabic Sentiment Analysis <span class="muted">— hotel reviews, 6 Transformers + baseline</span></h1>
+  <p class="sub">Type an Arabic review. <b>One model</b> = prediction of the model you choose; <b>Compare all</b> = the same review through every model side by side; <b>Results</b> = the test-set comparison table. Switch on <b>Live mode</b> to update while you type.</p>
+
+  <div class="tabs"><button data-tab="single" class="on">One model</button><button data-tab="compare">Compare all models</button><button data-tab="results">Results table</button></div>
+
+  <div class="card" id="inputCard">
+    <textarea id="text" placeholder="اكتب تقييم الفندق هنا ... مثال: الفندق نظيف جدا والموظفين ودودين"></textarea>
+    <div class="row">
+      <select id="model" title="model"></select>
+      <button class="primary" id="go">Predict</button>
+      <label class="live"><input type="checkbox" id="live"> Live mode (predict while typing)</label>
+      <button id="ex1">Example: positive</button><button id="ex2">Example: negative</button>
+    </div>
+    <div class="row"><span class="muted">API address:</span><input type="text" id="api" size="26"><span id="status" class="muted"></span></div>
+  </div>
+
+  <div id="single" class="card hidden">
+    <div><span id="badge" class="badge"></span> <span id="conf" class="muted"></span></div>
+    <div class="bar"><div id="bneg" style="background:var(--neg)"></div><div id="bpos" style="background:var(--pos)"></div></div>
+    <div class="muted"><span id="pn"></span> · <span id="pp"></span></div>
+    <p class="muted" style="margin-bottom:0">Model: <b id="mname"></b> · latency <span id="lat"></span> ms<br>Text given to the model (leaked score-label opening removed, cleaned): <span id="proc" dir="rtl"></span></p>
+  </div>
+
+  <div id="compare" class="hidden">
+    <div class="card" id="summary"></div>
+    <div class="grid" id="cards"></div>
+  </div>
+
+  <div id="results" class="card hidden"><div class="scroll" id="table"></div><p class="muted" id="tnote"></p></div>
+  <div class="card err hidden" id="error"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = $("api"); api.value = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:8000";
+let tab = "single", timer = null, seq = 0, pollTimer = null;
+const pct = x => (x * 100).toFixed(1) + " %";
+const showErr = m => { $("error").textContent = "Error: " + m; $("error").classList.remove("hidden"); };
+const detail = d => Array.isArray(d) ? d.map(x => x.msg).join("; ") : d;
+
+async function getJSON(path, opt) {
+  const r = await fetch(api.value + path, opt); const data = await r.json();
+  if (!r.ok) throw new Error(detail(data.detail) || r.statusText); return data;
+}
+
+async function loadModels() {
+  try {
+    const [data, h] = await Promise.all([getJSON("/models"), getJSON("/health")]);
+    $("model").innerHTML = "";
+    data.models.forEach(m => {
+      const o = document.createElement("option"); o.value = m.key; o.disabled = !m.available;
+      const tag = m.available ? "" : m.state === "loading" ? "  (loading ...)" : "  (not trained yet)";
+      o.textContent = m.name + tag + (m.test_macro_f1 ? `  – F1 ${m.test_macro_f1}` : "") + (m.profile && m.profile !== "full" ? ` [${m.profile}]` : "");
+      if (m.is_default) o.selected = true; $("model").appendChild(o);
+    });
+    const n = h.models_available.length;
+    $("status").innerHTML = h.loading_done ? `<span class="dot ok"></span>API connected — ${n} of ${h.models_total} models available`
+                                           : `<span class="dot wait"></span>API connected — loading models (${n}/${h.models_total} ready) ...`;
+    clearTimeout(pollTimer); if (!h.loading_done) pollTimer = setTimeout(loadModels, 3000);
+  } catch (e) {
+    $("status").innerHTML = '<span class="dot bad"></span>cannot reach the API — start it with <code>python run_app.py</code> and open the address it prints';
+    clearTimeout(pollTimer); pollTimer = setTimeout(loadModels, 4000);
+  }
+}
+
+function setTab(t) {
+  tab = t; document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  ["single", "compare", "results"].forEach(x => $(x).classList.toggle("hidden", x !== t));
+  $("inputCard").classList.toggle("hidden", t === "results"); $("model").classList.toggle("hidden", t !== "single");
+  $("error").classList.add("hidden"); if (t === "results") loadResults(); else run();
+}
+
+function run() { return tab === "compare" ? compareAll() : tab === "single" ? predict() : null; }
+
+async function predict() {
+  const text = $("text").value.trim(); $("error").classList.add("hidden");
+  if (!text) { $("single").classList.add("hidden"); return; }
+  const mine = ++seq;
+  try {
+    const d = await getJSON("/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, model: $("model").value || null }) });
+    if (mine !== seq) return;                                   // ignore answers that arrive late
+    const pos = d.label === "positive";
+    $("badge").textContent = pos ? "POSITIVE  إيجابي" : "NEGATIVE  سلبي"; $("badge").className = "badge " + (pos ? "pos" : "neg");
+    $("conf").textContent = "confidence " + pct(d.confidence);
+    $("bneg").style.width = d.probabilities.negative * 100 + "%"; $("bpos").style.width = d.probabilities.positive * 100 + "%";
+    $("pn").textContent = "negative " + pct(d.probabilities.negative); $("pp").textContent = "positive " + pct(d.probabilities.positive);
+    $("mname").textContent = d.model_name; $("lat").textContent = d.latency_ms; $("proc").textContent = d.processed_text;
+    $("single").classList.remove("hidden");
+  } catch (e) { if (mine !== seq) return; $("single").classList.add("hidden"); showErr(e.message); }
+}
+
+async function compareAll() {
+  const text = $("text").value.trim(); $("error").classList.add("hidden");
+  if (!text) { $("summary").innerHTML = '<span class="muted">Type a review to compare all models.</span>'; $("cards").innerHTML = ""; return; }
+  const mine = ++seq;
+  try {
+    const d = await getJSON("/compare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    if (mine !== seq) return;
+    const maj = d.majority, cls = maj === "positive" ? "pos" : maj === "negative" ? "neg" : "";
+    $("summary").innerHTML = `<b>${d.results.length} models compared.</b> Votes: <span class="badge pos">${d.votes.positive} positive</span> <span class="badge neg">${d.votes.negative} negative</span><br>` +
+      `Majority: <span class="badge ${cls}" style="background:${cls ? "" : "#888"}">${maj.toUpperCase()}</span> ${d.unanimous ? "— all models agree" : "— <b>the models disagree</b>"} · average probability of positive: ${pct(d.soft_vote.mean_positive)}` +
+      `<br><span class="muted">Text given to the models: <span dir="rtl">${esc(d.processed_text)}</span></span>`;
+    $("cards").innerHTML = d.results.map(r => {
+      const pos = r.label === "positive";
+      return `<div class="card"><b>${esc(r.model_name)}</b><br><span class="badge ${pos ? "pos" : "neg"}">${pos ? "POSITIVE" : "NEGATIVE"}</span> <span class="muted">${pct(r.confidence)}</span>` +
+        `<div class="bar"><div style="width:${r.probabilities.negative * 100}%;background:var(--neg)"></div><div style="width:${r.probabilities.positive * 100}%;background:var(--pos)"></div></div>` +
+        `<span class="muted">neg ${pct(r.probabilities.negative)} · pos ${pct(r.probabilities.positive)} · ${r.latency_ms} ms</span></div>`;
+    }).join("") + d.unavailable.map(u => `<div class="card na"><b>${esc(u.name)}</b><br><span class="muted">not available: ${esc(u.detail)}</span></div>`).join("");
+  } catch (e) { if (mine !== seq) return; $("cards").innerHTML = ""; $("summary").innerHTML = ""; showErr(e.message); }
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function loadResults() {
+  try {
+    const d = await getJSON("/results"); const rows = d.rows || [];
+    if (!rows.length) { $("table").innerHTML = ""; $("tnote").textContent = d.note || "No results yet."; return; }
+    const ready = rows.filter(r => r.status === "ready"), bestF1 = Math.max(...ready.map(r => r.f1_macro));
+    const f = (x, n = 4) => x == null ? "-" : Number(x).toFixed(n);
+    const head = ["Model", "Accuracy", "Precision", "Recall", "Macro F1", "95% CI", "Params (M)", "Size (MB)", "Train (min)", "Latency (ms)", "Profile"];
+    $("table").innerHTML = "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" + rows.map(r => r.status !== "ready"
+      ? `<tr><td>${esc(r.model)}</td><td colspan="10" class="muted">NOT RUN YET (run its notebook on Colab, then Part B of notebook 06)</td></tr>`
+      : `<tr><td>${esc(r.model)}</td><td>${f(r.accuracy)}</td><td>${f(r.precision_macro)}</td><td>${f(r.recall_macro)}</td><td class="${r.f1_macro === bestF1 ? "best" : ""}">${f(r.f1_macro)}</td>` +
+        `<td>${f(r.f1_ci_low)}–${f(r.f1_ci_high)}</td><td>${f(r.n_params / 1e6, 1)}</td><td>${f(r.model_size_mb, 1)}</td><td>${f(r.train_time_s / 60, 1)}</td><td>${f(r.latency_ms_median, 2)}</td><td>${esc(r.profile || "")}</td></tr>`).join("") + "</table>";
+    $("tnote").textContent = `${ready.length} of ${rows.length} models have results (read from results/comparison_table.csv). Best macro F1 is in green.`;
+  } catch (e) { showErr(e.message); }
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$("go").onclick = run; $("model").onchange = () => { if ($("text").value.trim()) run(); };
+$("text").addEventListener("input", () => { if ($("live").checked) { clearTimeout(timer); timer = setTimeout(run, 250); } });   // live mode: debounce 250 ms
+$("ex1").onclick = () => { $("text").value = "الفندق نظيف جدا والموظفين ودودين والموقع ممتاز. الفطور كان رائع."; run(); };
+$("ex2").onclick = () => { $("text").value = "الغرفة قذرة والخدمة سيئة جدا ولا انصح به ابدا."; run(); };
+api.onchange = loadModels; loadModels();
+</script>
+</body>
+</html>
